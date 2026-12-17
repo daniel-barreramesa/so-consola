@@ -1,6 +1,45 @@
 
 #include"games.h"
 
+
+
+void GameManager::addGame(bool r, std::string game_name, std::string core, std::string game_path){
+  Game dummy(r, core, game_path);
+  games.insert({game_name, dummy}); 
+} //insert in the map
+
+void GameManager::deleteGame(std::string game_name){
+  games.erase(game_name);
+}
+
+void GameManager::runGame(std::string game_name){
+  auto iter = games.find(game_name);
+  if(iter == games.end()) {return;} //if game not found
+
+  if(iter->second.getRetroArch()){ //if it is a retroarch game
+    std::string rutaRetroArch = paths.retroarch_path;
+    std::string rutaROM = iter->second.getGamePath();
+    
+    std::string corename = iter->second.getCoreName();
+    auto iter2 = paths.core_path.find(corename);
+    if(iter2 == paths.core_path.end()){return;} //if core not found
+    std::string rutaCore = iter2->second;
+
+    std::string command = "\"" + rutaRetroArch + "\" -L \"" + rutaCore + "\" \"" + rutaROM + "\"";
+
+    std::system(command.c_str());
+  }
+  else{ //if it is a PC game
+    std::string gamePath = iter->second.getGamePath();
+    std::string command = "\"" + gamePath + "\"";
+    std::system(command.c_str());
+  }
+}
+
+
+
+//############ SAVE AND LOAD FUNCTIONS #############
+
 void GameManager::onReady(){
   std::ifstream file("../saves/games.save");
   if (!file.is_open()) {return;}

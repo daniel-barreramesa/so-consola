@@ -2,8 +2,11 @@
 #include<iostream>
 #include<fstream>
 #include<sstream>
+#include<cstdlib>
 #include<string>
 #include<map>
+
+#pragma once
 
 struct Paths{ //stores retro arch and core paths
   std::string retroarch_path;
